@@ -2,7 +2,7 @@
 // Файл для Windows больше, чем GitHub разрешает хранить одним куском, поэтому он лежит частями и собирается в браузере.
 // Если вписать сюда адрес целого файла, кнопка станет обычной ссылкой.
 const WINDOWS_URL = '';
-const EXE = { name: 'ProjectDANKO-Windows.exe', parts: 6, size: 124664964 };
+const EXE = { name: 'ProjectDANKO-Windows.exe', parts: 6, size: 124665670 };
 // Анкета для отзывов (Google Форма) и её поле «устройство», которое страница заполняет сама.
 const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd70vr7cHJUnyQc2d9vln-42wtXWmgw5L7Wos021tJg1cc8rQ/viewform', DEVICE_FIELD = 'entry.1443044205';
 
@@ -32,7 +32,7 @@ const T = {
     note: 'После первого запуска игра работает без интернета. Прогресс хранится отдельно в браузере и в каждом приложении.',
     fH: 'Что-то не работает?', f1: 'Напишите, что случилось и на каком устройстве. Идеи тоже пригодятся.', f2: 'Без аккаунта. Ответы видит только автор игры.', fBtn: 'Сообщить об ошибке или идее',
     stat: 'Сайт считает посещения без cookie и имён (GoatCounter)',
-    by: 'Автор игры: Daniil Shutsko', ver: 'Версия 1.49.5'
+    by: 'Автор игры: Daniil Shutsko', ver: 'Версия 1.49.6'
   },
   pl: {
     title: 'Zbuduj rakietę i poleć w kosmos',
@@ -84,7 +84,7 @@ const T = {
     fBtn: 'Zgłoś błąd lub pomysł',
     stat: 'Strona liczy odwiedziny bez ciasteczek i nazwisk (GoatCounter)',
     by: 'Autor gry: Daniil Shutsko',
-    ver: 'Wersja 1.49.5'
+    ver: 'Wersja 1.49.6'
   },
   en: { copied: 'Copied', load: 'Downloading', fail: 'That did not work, press again', addI: 'Add to iPhone' } // остальное — из самой страницы
 };

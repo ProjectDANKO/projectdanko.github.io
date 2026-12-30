@@ -275,7 +275,7 @@ u.sz{display:table;margin:2px auto 1px;padding:1px 7px;border-radius:99px;backgr
     <button id="hAbout"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-4 3.400-6 7-6s6.400 2 7 6"/></svg><div><b>О разработчике</b></div></button>
     <a id="hBug" class="hb" href="https://projectdanko.github.io/#feedback" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-7l-4.500 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5ZM12 8v3.500M12 14v.1"/></svg><div><b>Сообщить об ошибке или идее</b></div></a>
   </div>
-  <p id="hVer"><span>Версия</span> 1.49.5</p>
+  <p id="hVer"><span>Версия</span> 1.49.6</p>
 </main>
 <main id="modes">
   <header class="top"><button id="mdBack" class="ico" aria-label="Главное меню">‹</button><h2>Во что играем?</h2></header>
@@ -3078,6 +3078,7 @@ function buildPad(rk) {
   b.box(0, P / 2 - .3, -(tw / 2 + 5), tw + 22, P - .6, 10, C.conc); b.box(0, P / 2 - .3, tw / 2 + 5, tw + 22, P - .6, 10, C.conc); // две тумбы, между ними лоток вдоль X
   b.box(0, P - .4, -(R + 2.2), R * 4, .8, 2.6, C.grey); b.box(0, P - .4, R + 2.2, R * 4, .8, 2.6, C.grey); b.box(-(R + 2.2), P - .4, 0, 2.6, .8, tw, C.grey); b.box(R + 2.2, P - .4, 0, 2.6, .8, tw, C.grey);
   b.quad([0, P - 1.6, -tw / 2], [0, P - 1.6, tw / 2], [R + 14, .3, tw / 2], [R + 14, .3, -tw / 2], C.concD, norm([.35, 1, 0])); b.quad([0, P - 1.6, -tw / 2], [0, P - 1.6, tw / 2], [-R - 14, .3, tw / 2], [-R - 14, .3, -tw / 2], C.concD, norm([-.35, 1, 0]));
+  { /* решётка закрывает лоток под столом */ const y0 = lerp(P - 1.6, .3, (R + 3.3) / (R + 14)), n = Math.round(tw / .55); for (const x of [-R - 3.3, R + 3.3]) for (let i = 0; i <= n; i++) b.box(x, (y0 + P - .8) / 2, (i / n - .5) * (tw - .1), .08, P - .8 - y0, .08, C.dark); }
   for (let i = 0; i < 4; i++) { const a = (i + .5) * TAU / 4; b.box(Math.cos(a) * R * .9, P + .15, Math.sin(a) * R * .9, .8 * s, .9, .8 * s, C.dark); }
   for (let i = 0; i < 40; i += 2) { const a = i / 40 * TAU, c = (i + 1) / 40 * TAU; b.quad([Math.cos(a) * 60, .3, Math.sin(a) * 60], [Math.cos(c) * 60, .3, Math.sin(c) * 60], [Math.cos(c) * 61.5, .3, Math.sin(c) * 61.5], [Math.cos(a) * 61.5, .3, Math.sin(a) * 61.5], C.yel, [0, 1, 0]); }
   const arm = (hinge, L, y, axis, ang, col = C.grey, w = 1.4) => { const m = new MB(); m.truss(0, 0, w, 0, L, w * 1.4, w * .12, col); const q = qfromTo([0, 1, 0], [1, 0, 0]); const o = new MB(); for (let i = 0; i < m.p.length; i += 3) { o.p.push(...qrot(q, [m.p[i], m.p[i + 1], m.p[i + 2]])); o.n.push(...qrot(q, [m.n[i], m.n[i + 1], m.n[i + 2]])); } o.c = m.c; o.box(L, 0, 0, .5, w * 1.2, w * 1.6, C.dark); arms.push({ b: o, hinge: [hinge[0], y, hinge[1]], axis, ang }); };
@@ -5372,8 +5373,8 @@ Object.assign(Flight.prototype, {
   },
   /** Выгрузка планетохода: он съезжает из отсека на грунт в стороне от флага. */
   unload() {
-    const s = this.ship, B = this.body, up = norm(s.pos), t = s.takeCargo(); if (!t) return null; const from = add(s.pos, qrot(s.q, [0, t.u.y - s.comY, 0])); s.mass(); s.shiftCom(); s.computeInertia(); const out = mul(tangent([1, 0, 0], up), -1), reach = Math.max(s.len * .24, (s.stage ? s.stage.d / 2 : 1) * (s.rk.legs && s.rk.legs.k || 2)) + 3.2;
-    this.rover = new Rover({ body: B, pos: mul(norm(mad(s.pos, out, reach)), B.R), fwd: out }); this.rover.from = from; if (B !== this.world.home) this.rover.samples(); this.say(_t`Планетоход на поверхности`); this.dirty = true; return 'rover';
+    const s = this.ship, B = this.body, up = norm(s.pos), t = s.takeCargo(); if (!t) return null; const from = add(s.pos, qrot(s.q, [0, t.u.y - s.comY, 0])); s.mass(); s.shiftCom(); s.computeInertia(); const out = this.padUnder(s.pos) ? tangent([0, 0, 1], up) /* на стол, в стороне от башни и лотка */ : mul(tangent([1, 0, 0], up), -1), reach = Math.max(s.len * .24, (s.stage ? s.stage.d / 2 : 1) * (s.rk.legs && s.rk.legs.k || 2)) + 3.2;
+    this.rover = new Rover({ body: B, pos: mul(norm(mad(s.pos, out, reach)), B.R), fwd: out }); this.rover.from = from; this.rover.settle(this, Math.max(0, len(s.pos) - B.R - s.comY + s.low) + 1.2); if (B !== this.world.home) this.rover.samples(); this.say(_t`Планетоход на поверхности`); this.dirty = true; return 'rover';
   }
 });
 /* ---------- планетоход ---------- */
@@ -5383,15 +5384,16 @@ class Rover {
   samples() { const T = rng(1 + Math.abs(Math.round(this.pos[0] * 7 + this.pos[2] * 13)) % 1e6), up = norm(this.pos), a0 = T() * TAU, z = cross(this.fwd, up); this.rocks = [0, 1, 2].map(i => { const a = a0 + (i + T() * .5) * TAU / 3, r = 90 + i * 60 + T() * 40; return { p: mul(norm(add(this.pos, add(mul(this.fwd, Math.cos(a) * r), mul(z, Math.sin(a) * r)))), this.body.R), got: false }; }); }
   get up() { return norm(this.pos); }
   /** Поворот «тело → мир»: Y вверх, Z вперёд. */
-  get q() { const u = this.up, a = qfromTo([0, 1, 0], u), z = qrot(a, [0, 0, 1]), k = Math.atan2(dot(cross(z, this.fwd), u), dot(z, this.fwd)); return qmul(qmul(qaxis(u, k), a), qmul(qaxis([1, 0, 0], this.pitch), qaxis([0, 0, 1], this.lean))); }
+  get q() { const u = this.up, a = qfromTo([0, 1, 0], u), z = qrot(a, [0, 0, 1]), k = Math.atan2(dot(cross(z, this.fwd), u), dot(z, this.fwd)); return qmul(qmul(qaxis(u, k), a), qmul(qaxis([1, 0, 0], this.pitch + (this.sp || 0)), qaxis([0, 0, 1], this.lean + (this.sl || 0)))); }
   /** Где он сейчас виден: при выгрузке съезжает из отсека. */
   get at() { if (this.put >= 1 || !this.from) return this.pos; const k = this.put, u = this.up, h = dot(sub(this.from, this.pos), u), side = sub(this.from, add(this.pos, mul(u, h))); return add(this.pos, add(mul(side, 1 - smooth(0, .45, k)), mul(u, h * (1 - smooth(.3, 1, k))))); }
   step(dt, f) {
     if (this.put < 1) { this.put = Math.min(1, this.put + dt / 3.2); return; } const [g, st] = this.inp, max = g >= 0 ? 10 : 4, want = g * max, acc = Math.abs(want) < Math.abs(this.v) || want * this.v < 0 ? 7 : 3.2, v0 = this.v; this.v += clamp(want - this.v, -acc * dt, acc * dt); this.steer += clamp(st * (.55 / (1 + Math.abs(this.v) * .09)) - this.steer, -2.2 * dt, 2.2 * dt);
-    const w = this.v / ROVER.base * Math.tan(this.steer), u = this.up; this.fwd = norm(rotAxis(this.fwd, u, -w * dt)); const ds = this.v * dt; let p = mul(norm(mad(this.pos, this.fwd, ds)), this.body.R);
+    if (this.h === undefined) this.h = len(this.pos) - this.body.R; const w = this.vy < 0 ? 0 : this.v / ROVER.base * Math.tan(this.steer), u = this.up; this.fwd = norm(rotAxis(this.fwd, u, -w * dt)); const ds = this.v * dt; let p = mul(norm(mad(this.pos, this.fwd, ds)), this.body.R);
     const s = f.ship; if (f.body === this.body && s.fixed) { const c = sub(p, mul(norm(s.pos), dot(p, norm(s.pos)))), R = 2.2 + (s.stage ? s.stage.d / 2 : 1) * (s.legK > .5 && s.rk.legs && s.rk.legs.k || 1); if (len(c) < R && len(c) > 1e-3 && dot(p, s.pos) > 0) { p = mul(norm(add(p, mul(norm(c), R - len(c)))), this.body.R); this.v *= Math.exp(-dt * 6); } } // ракету не протаранить
-    const go = len(sub(p, this.pos)); this.pos = p; this.fwd = tangent(this.fwd, norm(p)); this.dist += go; this.spin = (this.spin + ds / ROVER.wheel) % TAU; const bump = Math.min(1, Math.abs(this.v) / 6) * .012; this.lean = lerp(this.lean, clamp(w * this.v * .012, -.1, .1) + Math.sin(this.dist * 1.7) * bump, Math.min(1, dt * 6)); this.pitch = lerp(this.pitch, clamp(-(this.v - v0) / dt * .008, -.06, .06) + Math.sin(this.dist * 1.13 + 1) * bump, Math.min(1, dt * 6));
-    const S = f.stat, id = this.body.id; S.drive = S.drive || {}; S.drive[id] = (S.drive[id] || 0) + go; const T = this.track, l = T[T.length - 1]; if (!l || len(sub(l.p, p)) > .45) { T.push({ p, f: this.fwd }); if (T.length > 1500) T.shift(); }
+    p = this.walls(f, p, dt);
+    const go = len(sub(p, mul(norm(this.pos), this.body.R))); if (f.body === this.body) p = this.stand(f, p, dt); this.pos = p; this.fwd = tangent(this.fwd, norm(p)); this.dist += go; this.spin = (this.spin + ds / ROVER.wheel) % TAU; const bump = Math.min(1, Math.abs(this.v) / 6) * .012; this.lean = lerp(this.lean, clamp(w * this.v * .012, -.1, .1) + Math.sin(this.dist * 1.7) * bump, Math.min(1, dt * 6)); this.pitch = lerp(this.pitch, clamp(-(this.v - v0) / dt * .008, -.06, .06) + Math.sin(this.dist * 1.13 + 1) * bump, Math.min(1, dt * 6));
+    const S = f.stat, id = this.body.id; S.drive = S.drive || {}; S.drive[id] = (S.drive[id] || 0) + go; const T = this.track, l = T[T.length - 1]; if (!l || len(sub(l.p, p)) > .45) { T.push({ p, f: this.fwd, hard: this.hard }); if (T.length > 1500) T.shift(); }
     for (const r of this.rocks) if (!r.got && len(sub(r.p, p)) < 3.4) { r.got = true; S.rocks = S.rocks || {}; S.rocks[id] = (S.rocks[id] || 0) + 1; const n = this.rocks.filter(x => x.got).length; f.say(n < 3 ? _t`Образец ${n} из 3` : _t`Все три образца собраны`); if (f.fx) f.fx({ t: 'sample', pos: r.p }, f); }
   }
   pack() { return { body: this.body.id, pos: this.pos, fwd: this.fwd, dist: this.dist, zero: this.zero, rocks: this.rocks }; }
@@ -5711,10 +5713,10 @@ class Astro {
   side(p = this.rel) { const s = this.f.ship, q = qunrot(s.q, p), x = q[0] + (s.ox || 0) - this.hatch.x, z = q[2] + (s.oz || 0) - this.hatch.z; return { a: Math.atan2(z, x), o: Math.hypot(x, z) - this.hatch.r, y: q[1] + s.comY - this.hatch.y }; }
   /** Отсюда можно сразу забраться внутрь. */
   get near() { const e = this.side(); return this.ground ? e.o < this.hatch.foot + 3 && this.stand : Math.abs(e.y) < 3 && e.o < 4; }
-  over() { return this.f.ship.over(this.pos, this.body) - EVA.mid; }
+  over() { const h = this.f.groundAt(mad(this.pos, this.up, -EVA.mid)); this.hard = this.f.hard; return h; }
   /** Сам путь наружу или внутрь: на грунте вниз вдоль борта, в космосе прямо из люка. */
   go(out) {
-    const e = this.side(); if (!out) this.hatch.a = e.a; this.auto = false; this.wish = [0, 0, 0]; const u = this.up, d = this.door(this.clear(.7)) /* у самого борта, но не внутри */, H = this.ground ? Math.max(.01, this.f.ship.over(add(this.f.ship.pos, d), this.body) - EVA.mid) : 0;
+    const e = this.side(); if (!out) this.hatch.a = e.a; this.auto = false; this.wish = [0, 0, 0]; const u = this.up, d = this.door(this.clear(.7)) /* у самого борта, но не внутри */, H = this.ground ? Math.max(.01, this.f.groundAt(mad(add(this.f.ship.pos, d), u, -EVA.mid))) : 0;
     let p = this.ground ? out ? this.door(this.hatch.foot) : this.rel.slice() : out ? this.door(this.clear(1.9)) : this.rel.slice(); if (this.ground && out) { this.rel = p; p = mad(p, u, -this.over()); this.rel = d; } this.mv = { out, t: 0, T: this.ground ? clamp(H / 6, 1.8, 6) : out ? 1.6 : 1.3, d, p, h: this.ground ? dot(sub(d, p), u) : 0 }; if (out) this.fwd = tangent(sub(p, d), u); else if (len(sub(d, p)) > .1) this.fwd = tangent(sub(d, p), u); this.vel = [0, 0, 0];
   }
   /** На каком расстоянии от люка астронавт целиком снаружи, как бы он ни был повёрнут. */
@@ -5732,7 +5734,7 @@ class Astro {
     const v = this.v, { L, d } = this.pace(); if (v < .03) { if (!this.idle) { this.idle = true; this.print(-1, 0); this.print(1, 0); } return; } this.idle = false; const a = this.ph, b = this.ph = a + v * dt / L; for (const s of [-1, 1]) { const o = (s > 0 ? .5 : 0) - d * .3 /* стопа уже легла целиком */; if (Math.floor(b + o) > Math.floor(a + o)) this.print(s, L * d * .2); }
   }
   /** Отпечаток ботинка s ровно там, куда ставится стопа. */
-  print(s, z) { const P = this.prints, u = this.up, x = cross(u, this.fwd), p = add(mad(this.rel, u, -EVA.mid), add(mul(x, s * this.wide), mul(this.fwd, z))); for (let i = P.length - 1, n = 0; i >= 0 && n < 4; i--, n++) if (len(sub(P[i].p, p)) < .12) return; P.push({ p, f: norm(mad(this.fwd, x, s * .12)), s }); if (P.length > 900) P.shift(); this.steps.push(p); }
+  print(s, z) { if (this.hard) return; /* на бетоне следов нет */ const P = this.prints, u = this.up, x = cross(u, this.fwd), p = add(mad(this.rel, u, -EVA.mid), add(mul(x, s * this.wide), mul(this.fwd, z))); for (let i = P.length - 1, n = 0; i >= 0 && n < 4; i--, n++) if (len(sub(P[i].p, p)) < .12) return; P.push({ p, f: norm(mad(this.fwd, x, s * .12)), s }); if (P.length > 900) P.shift(); this.steps.push(p); }
   /** На сколько стопа в стороне от середины: на бегу ноги ближе друг к другу. */
   get wide() { return lerp(.125, .085, clamp(this.spd / 3, 0, 1)); }
   path(dt) {
@@ -5751,7 +5753,7 @@ class Astro {
   }
   walk(dt) {
     const B = this.body, u = this.up, g = B.mu / dot(this.pos, this.pos), f = this.f; if (this.auto && this.input()) this.auto = false; let w = mul(this.wish, EVA.walk), lift = this.lift, vz = dot(this.vel, u), vh = mad(this.vel, u, -vz); const h = this.over();
-    if (this.auto) { const d = mul(tangent(this.rel, u), -1), l = Math.max(0, this.side().o - this.hatch.foot); if (this.near) return this.go(false); w = mul(d, Math.min(l > 60 ? 9 : 6, 1.5 + l)); lift = 0; } const wl = len(w); if (wl > .3) this.turn(w, dt);
+    if (this.auto) { const d = mul(tangent(this.rel, u), -1), l = Math.max(0, this.side().o - this.hatch.foot); if (this.near) return this.go(false); w = mul(d, Math.min(l > 60 ? 9 : 6, 1.5 + l)); lift = 0; if (this.jam > .4) { /* на пути стена: ранец поднимает на неё */ this.stand = false; this.airT = 0; vz = Math.max(vz, 3); this.puff(u, 1); } } else this.jam = 0; const wl = len(w); if (wl > .3) this.turn(w, dt);
     if (this.stand) { vh = toward(vh, w, (wl ? 11 : 14) * dt); vz = 0; if (lift > .3) { vz = Math.min(2.8, Math.sqrt(2 * g * 1.7)); this.stand = false; this.airT = 0; this.sq = -.03; } }
     else {
       this.airT += dt; const j = len(sub(w, vh)) > .3 && wl > .1; vh = toward(vh, wl > .1 ? mul(w, 1.6) : vh, EVA.acc * dt); let a = 0; if (lift > .3 && this.airT > .22 && vz < EVA.fly && h < EVA.roof) a = EVA.pack; else if (lift < -.3) a = -EVA.acc; else if (vz < -3 && h < (vz * vz - 6) / (2 * Math.max(.4, EVA.pack - g)) + .5) a = EVA.pack; // у грунта ранец тормозит сам
@@ -5759,13 +5761,13 @@ class Astro {
     }
     const was = this.rel; this.vel = mad(vh, u, vz); this.rel = mad(this.rel, this.vel, dt); this.hit(); const n = this.up, e = this.over();
     if (this.stand) { if (e > .6) { this.stand = false; this.airT = .3; } else this.rel = mad(this.rel, n, -e); } else if (e <= 0) { this.rel = mad(this.rel, n, -e); if (vz <= 0) { this.land(-vz); this.vel = mad(this.vel, n, -dot(this.vel, n)); } }
-    const go = len(sub(this.rel, was)); this.tilt = lerp(this.tilt, this.stand ? clamp(this.v / EVA.walk * .1, 0, .16) : clamp(dot(this.vel, this.fwd) * .03, -.1, .2), 1 - Math.exp(-dt * 6)); if (this.stand) { this.dist += go; const S = f.stat; S.walk = S.walk || {}; S.walk[B.id] = (S.walk[B.id] || 0) + go; }
+    const go = len(sub(this.rel, was)); if (this.auto) this.jam = len(mad(sub(this.rel, was), n, -dot(sub(this.rel, was), n))) < dt * .8 ? (this.jam || 0) + dt : Math.max(0, Math.min(this.jam || 0, .9) - dt); this.tilt = lerp(this.tilt, this.stand ? clamp(this.v / EVA.walk * .1, 0, .16) : clamp(dot(this.vel, this.fwd) * .03, -.1, .2), 1 - Math.exp(-dt * 6)); if (this.stand) { this.dist += go; const S = f.stat; S.walk = S.walk || {}; S.walk[B.id] = (S.walk[B.id] || 0) + go; }
   }
   land(v) { this.stand = true; this.sqv += clamp(v * .75, 0, 3.4); if (v > 1.2) this.thump = Math.min(1, v / 5); }
   /** Не пройти сквозь корабль, станцию и модули базы. Тело — три шара вдоль наклонённой спины; в космосе они шире: руки и ноги расставлены. */
   hit() {
-    const H = this.f.evaHulls(this.pos); if (!H.length) return; const u = this.up, ax = qrot(this.q, [0, 1, 0]), R = this.ground ? EVA.r : EVA.wide, push = (n, d) => { if (this.ground && this.stand) { n = mad(n, u, -dot(n, u)); if (len(n) < .3) return; n = norm(n); } const v = dot(this.vel, n); this.rel = mad(this.rel, n, d); if (v < 0) this.vel = mad(this.vel, n, -v); };
-    for (let k = 0; k < 3; k++) { let any = false; for (const o of this.ground ? [0, .45, -.45] : [0, .4, -.6]) for (const h of H) { let c = h.near(mad(this.pos, ax, o)); if (c.d < R) { push(c.n, R - c.d); any = true; } if (h.touch && c.d < R + 14 && (c = h.touch(mad(this.pos, ax, o), R))) { push(c.n, R - c.d); any = true; } } if (!any) break; }
+    const H = this.f.evaHulls(this.pos), pad = this.ground && this.f.padUnder(this.pos); if (!H.length && !pad) return; const u = this.up, ax = qrot(this.q, [0, 1, 0]), R = this.ground ? EVA.r : EVA.wide, push = (n, d) => { if (this.ground && this.stand) { n = mad(n, u, -dot(n, u)); if (len(n) < .3) return; n = norm(n); } const v = dot(this.vel, n); this.rel = mad(this.rel, n, d); if (v < 0) this.vel = mad(this.vel, n, -v); };
+    for (let k = 0; k < 3; k++) { let any = false; if (pad) for (const o of [0, .45, -.45]) { const c = this.f.padTouch(mad(this.pos, ax, o), R, mad(this.pos, u, -EVA.mid)); if (c) { push(c.n, R - c.d); any = true; } } for (const o of this.ground ? [0, .45, -.45] : [0, .4, -.6]) for (const h of H) { let c = h.near(mad(this.pos, ax, o)); if (c.d < R) { push(c.n, R - c.d); any = true; } if (h.touch && c.d < R + 14 && (c = h.touch(mad(this.pos, ax, o), R))) { push(c.n, R - c.d); any = true; } } if (!any) break; }
   }
 }
 /** Обвод блока по его модели: ломаная [радиус, высота] от оси до оси. Радиус каждого слоя — середина по кругу, поэтому крылья, антенны и ноги не считаются. */
@@ -5869,6 +5871,69 @@ const killWhy = b => b.type === HOLE ? _t`Корабль пересёк гори
   /** Цель по ту сторону: дорога туда только через ближнюю горловину. */
   F.refresh = function (force, dt) { const T = this.target; if (T && isDark(T) !== isDark(this.body)) { const g = throatOf(this.world, this.body); this.target = g === this.body ? null : g; if (g) this.say(_t`${T.name}: дорога туда идёт через червоточину`); this.dirty = true; } return refresh.call(this, force, dt); };
 }
+
+/* ============================================================================
+ * 10ж. ТВЁРДЫЙ КОСМОДРОМ: пол и стены для астронавта и планетохода
+ * Берутся из той же модели, что на экране: стол, склоны, дороги, башни, ангар, деревья.
+ * Треугольники разложены по клеткам 4 × 4 м, проверяются только соседние.
+ * ========================================================================== */
+class PadSkin {
+  constructor(rk) {
+    const p = this.p = buildPad(rk).b.p, C = this.C = new Map(), S = 4; this.R = Math.max(rk.D / 2, 1.6); this.far = 1300;
+    for (let i = 0; i < p.length; i += 9) { const x0 = Math.min(p[i], p[i + 3], p[i + 6]), x1 = Math.max(p[i], p[i + 3], p[i + 6]), z0 = Math.min(p[i + 2], p[i + 5], p[i + 8]), z1 = Math.max(p[i + 2], p[i + 5], p[i + 8]); for (let a = Math.floor(x0 / S); a <= Math.floor(x1 / S); a++) for (let b = Math.floor(z0 / S); b <= Math.floor(z1 / S); b++) { const k = (a + 999) * 2000 + b + 999, L = C.get(k); L ? L.push(i) : C.set(k, [i]); } }
+  }
+  /** Самая высокая поверхность в точке x, z не выше y; -1e9, если её нет. Газоход под ракетой закрыт решёткой. */
+  floor(x, z, y) {
+    const p = this.p; let h = Math.max(Math.abs(x), Math.abs(z)) < this.R + 1 && PAD_H <= y ? PAD_H : -1e9;
+    for (const i of this.C.get((Math.floor(x / 4) + 999) * 2000 + Math.floor(z / 4) + 999) || []) {
+      const x2 = p[i + 6], z2 = p[i + 8], ax = p[i] - x2, az = p[i + 2] - z2, bx = p[i + 3] - x2, bz = p[i + 5] - z2, D = bz * ax - bx * az; if (Math.abs(D) < 1e-9) continue; const a = (bz * (x - x2) - bx * (z - z2)) / D, b = (ax * (z - z2) - az * (x - x2)) / D; if (a < -1e-6 || b < -1e-6 || a + b > 1.000001) continue;
+      const q = a * p[i + 1] + b * p[i + 4] + (1 - a - b) * p[i + 7]; if (q > h && q <= y) h = q;
+    } return h;
+  }
+  /** Касание шара радиуса R с центром v выше уровня lo: { d, n } или null. */
+  touch(v, R, lo = -1e9) {
+    const p = this.p; let b = R * R, q = null; for (let a = Math.floor((v[0] - R) / 4); a <= Math.floor((v[0] + R) / 4); a++) for (let c = Math.floor((v[2] - R) / 4); c <= Math.floor((v[2] + R) / 4); c++) for (const i of this.C.get((a + 999) * 2000 + c + 999) || []) {
+      const y0 = Math.min(p[i + 1], p[i + 4], p[i + 7]), y1 = Math.max(p[i + 1], p[i + 4], p[i + 7]); if (y1 < Math.max(lo, v[1] - R) || y0 > v[1] + R) continue; const w = triPoint(v, [p[i], p[i + 1], p[i + 2]], [p[i + 3], p[i + 4], p[i + 5]], [p[i + 6], p[i + 7], p[i + 8]]), e = sub(v, w), d = dot(e, e); if (d < b && d > 1e-8 && w[1] > lo) { b = d; q = e; }
+    } if (!q) return null; const d = Math.sqrt(b); return { d, n: mul(q, 1 / d) };
+  }
+}
+Object.assign(Flight.prototype, {
+  /** Космодром под точкой p, если он есть. */
+  padUnder(p) { const S = this.ship.site; if (!S || S.body !== this.body || p[1] < 0) return null; const K = this.padK || (this.padK = new PadSkin(this.rk)); return Math.hypot(p[0], p[2]) < K.far ? K : null; },
+  /** Высота точки p (подошвы) над тем, на чём здесь стоят. up — на сколько выше подошв может быть ступенька. hard — под ногами бетон, а не грунт. */
+  groundAt(p, up = .62) {
+    const B = this.body, K = this.padUnder(p), d0 = len(p) - B.R; let d = K ? d0 : this.ship.over(p, B); this.hard = false;
+    if (K) { const y = p[1] - B.R, h = K.floor(p[0], p[2], y + up); if (y - h < d) { d = y - h; this.hard = true; } }
+    else for (const b of this.basesHere()) for (const m of b.mods) if (m.k === 'bpad') { const c = b.modAt(m), r = len(sub(p, mul(norm(c), len(p)))), h = r < 9 ? .34 : lerp(.34, 0, (r - 9) / .9); if (r < 9.9 && d0 + up >= h && d0 - h < d) { d = d0 - h; this.hard = true; } }
+    return d;
+  },
+  /** Касание шара со стенами космодрома; feet — точка подошв, ниже ступеньки стены не считаются. */
+  padTouch(v, R, feet, step = .62) { const K = this.padUnder(v), H = this.body.R; return K && K.touch([v[0], v[1] - H, v[2]], R, feet ? feet[1] - H + step : -1e9); },
+  /** Камера не заходит за стену: идёт от foc к pos, скользя вдоль стен, а если места мало, поднимается. c.up — насколько поднята, c.k — какая часть расстояния доступна. */
+  padSight(foc, pos, c) {
+    if (!this.padUnder(foc)) { c.k = 1; c.up = 0; return pos; } const o = sub(pos, foc), L = len(o), u = norm(foc);
+    const go = a => { const d = mul(norm(add(mul(o, 1 - a), mul(u, L * a))), L), n = Math.ceil(L / .3); let q = foc; for (let i = 0; i < n; i++) { q = mad(q, d, 1 / n); for (let j = 0; j < 3; j++) { const t = this.padTouch(q, .3); if (!t) break; q = mad(q, t.n, .301 - t.d); } } /* за углом камера ничего не увидит: ближе. Тонкие балки не в счёт */ const e = sub(q, foc), m = Math.ceil(len(e) / .3); for (let i = 2; i < m; i++) { const w = mad(foc, e, i / m); if (this.padTouch(w, .2) && (this.padTouch(mad(w, u, .9), .2) || this.padTouch(mad(w, u, -.9), .2))) return mad(foc, e, Math.max(1, i - 2) / m); } return q; };
+    const up = c.up || 0, q = go(up), k = len(sub(q, foc)) / L; if (k < .7 && up < .8) c.up = Math.min(.8, up + .05); else if (up > 0 && len(sub(go(Math.max(0, up - .1)), foc)) / L > .8) c.up = Math.max(0, up - .02); return q;
+  }
+});
+Object.assign(Rover.prototype, {
+  /** Высота опоры под точкой p над шаром; from — откуда искать вниз. */
+  floorAt(f, p, from, up = .5) { const q = mul(norm(p), this.body.R + from); return from - f.groundAt(q, up); },
+  /** Поставить на то, что под ним: на стол, бетон или грунт. */
+  settle(f, from) { this.sp = this.sl = this.vy = 0; this.h = this.floorAt(f, this.pos, from, 0); this.hard = f.hard; this.pos = mul(norm(this.pos), this.body.R + this.h); },
+  /** Стены: p — новое место на шаре. Возвращает, куда можно встать. */
+  walls(f, p, dt) {
+    if (f.body !== this.body) return p; const R = this.body.R, up = norm(p), at = mul(up, R + this.h), H = f.evaHulls(at).filter(h => !/^s\d\d?$/.test(h.id)); let hit = 0;
+    for (let k = 0; k < 3; k++) { let any = false; for (const z of [.75, 0, -.75]) { const feet = mad(mul(norm(p), R + this.h), this.fwd, z), v = mad(feet, up, 1.05), push = c => { let n = mad(c.n, up, -dot(c.n, up)); if (len(n) < .2) return; n = norm(n); p = mul(norm(mad(p, n, .8 - c.d)), R); hit = Math.max(hit, -dot(n, this.fwd) * Math.sign(this.v)); any = true; }; let c = f.padTouch(v, .8, feet, .55); if (c) push(c); for (const h of H) { c = h.near(v); if (c.d < .8) push(c); else if (h.touch && c.d < 14 && (c = h.touch(v, .8))) push(c); } } if (!any) break; }
+    if (hit > 0) this.v *= Math.exp(-dt * 12 * hit); return p;
+  },
+  /** Высота и наклон по четырём точкам под колёсами; с края стола планетоход падает. */
+  stand(f, p, dt) {
+    const h = this.h, u = norm(p), x = cross(u, this.fwd), g = (a, b) => this.floorAt(f, add(p, add(mul(this.fwd, a), mul(x, b))), h), F = g(.86, 0), K = g(-.86, 0), A = g(0, .92), D = g(0, -.92), c = g(0, 0); this.hard = f.hard;
+    const flat = (a, b) => Math.abs(a - b) < 1, to = flat(F, K) && flat(A, D) ? Math.max(c, (F + K) / 2, (A + D) / 2) : c, near = h - to < .16 && !(this.vy < 0); if (to >= h || near) { this.h = to - h < .12 ? to : h + Math.min(to - h, dt * 8); this.vy = 0; } else { this.vy = (this.vy || 0) - this.body.mu / this.body.R ** 2 * dt; this.h = h + this.vy * dt; if (this.h <= to) { this.h = to; this.vy = 0; } }
+    const k = Math.min(1, dt * 10); this.sp = lerp(this.sp || 0, flat(F, K) ? -Math.atan2(F - K, 1.72) : 0, k); this.sl = lerp(this.sl || 0, flat(A, D) ? Math.atan2(A - D, 1.84) : 0, k); return mul(u, this.body.R + this.h);
+  }
+});
 
 /* ============================================================================
  * 10.90. ПРИБОЙ: планета у чёрной дыры, волны высотой с гору и медленное время
@@ -6355,7 +6420,7 @@ Object.assign(Scene.prototype, {
   /** Колея: по одной полоске на каждые полтора метра пути, старые стираются. */
   tracks(v, K, cam) {
     const T = v.track, N = 4; if (v !== K.v) { for (const x of K.tr) this.R.freeMesh(x.m); K.tr = []; K.v = v; K.last = null; } const q = T.length ? T[T.length - 1] : null; if (q && (!K.last || T.indexOf(K.last) < 0 || T.length - 1 - T.indexOf(K.last) >= N)) {
-      const i = K.last ? T.indexOf(K.last) : -1, P = T.slice(i < 0 ? Math.max(0, T.length - 200) : i); K.last = q; if (P.length > 1) { const o = P[0].p, u = norm(o), b = new MB(), C = this.soil(v, .24); for (const s of [-1, 1]) for (let j = 0; j < P.length - 1; j++) { const A = P[j], D = P[j + 1], E = (z, k) => add(sub(z.p, o), add(mul(cross(u, z.f), s * ROVER.x + k), mul(u, .025))); b.quad(E(A, -.13), E(A, .13), E(D, .13), E(D, -.13), C, u); } K.tr.push({ m: this.R.mesh(b), o }); if (K.tr.length > 160) this.R.freeMesh(K.tr.shift().m); }
+      const i = K.last ? T.indexOf(K.last) : -1, P = T.slice(i < 0 ? Math.max(0, T.length - 200) : i); K.last = q; if (P.length > 1) { const o = P[0].p, u = norm(o), b = new MB(), C = this.soil(v, .24); for (const s of [-1, 1]) for (let j = 0; j < P.length - 1; j++) { const A = P[j], D = P[j + 1]; if (A.hard || D.hard) continue; const E = (z, k) => add(sub(z.p, o), add(mul(cross(u, z.f), s * ROVER.x + k), mul(u, .025))); b.quad(E(A, -.13), E(A, .13), E(D, .13), E(D, -.13), C, u); } if (b.p.length) K.tr.push({ m: this.R.mesh(b), o }); if (K.tr.length > 160) this.R.freeMesh(K.tr.shift().m); }
     } for (const x of K.tr) this.R.draw(x.m, mcompose(qid(), sub(x.o, cam.pos)));
   },
   /** Камни вокруг: место каждого зависит только от клетки, поэтому поле не меняется, когда возвращаешься. */
@@ -6367,10 +6432,10 @@ Object.assign(Scene.prototype, {
   roverCam(f, dt) {
     const v = this.ride, c = this.rc, u = v.up, tall = innerWidth < innerHeight; c.t -= dt; if (c.t <= 0 && Math.abs(v.v) > .5) c.yaw = lerp(c.yaw, 0, 1 - Math.exp(-dt * 1.6)); const h = c.h = c.h ? norm(mix3(c.h, v.fwd, 1 - Math.exp(-dt * (c.eye ? 30 : 4)))) : v.fwd, b = tangent(h, u), dir = rotAxis(b, u, c.yaw);
     if (c.eye) { const q = v.q, pos = add(v.at, qrot(q, [ROVER.eye[0], ROVER.eye[1] + .02, ROVER.eye[2] + .02])), fw = norm(add(mul(rotAxis(tangent(v.fwd, u), u, c.yaw), Math.cos(c.pitch - .3)), mul(u, -Math.sin(c.pitch - .3) - .06))), r = norm(cross(fw, u)); return { pos, r, u: cross(r, fw), f: fw, fov: (tall ? 74 : 58) * DEG }; }
-    const foc = mad(v.at, u, 1.1); let pos = add(foc, add(mul(dir, -Math.cos(c.pitch) * c.d), mul(u, Math.sin(c.pitch) * c.d))); const s = f.ship; if (!s.dead && f.body === v.body) { /* камера не заходит внутрь ракеты */ const n = s.nose, R = Math.max(s.stage ? s.stage.d / 2 : 1, 1) * 1.25 + .6; for (let i = 0; i < 12; i++) { const a = sub(pos, s.pos), h = dot(a, n); if (h > s.top - s.comY + 1 || len(mad(a, n, -h)) > R) break; pos = mix3(pos, foc, .12); } } const m = v.body.R + .7; if (len(pos) < m) pos = mul(norm(pos), m); let fw = norm(sub(foc, pos)); const r = norm(cross(fw, u)); fw = norm(mad(fw, cross(r, fw), tall ? -.04 : .02)); return { pos, r, u: cross(r, fw), f: fw, fov: 50 * DEG };
+    const foc = mad(v.at, u, 1.1); let pos = add(foc, add(mul(dir, -Math.cos(c.pitch) * c.d), mul(u, Math.sin(c.pitch) * c.d))); const s = f.ship; if (!s.dead && f.body === v.body) { /* камера не заходит внутрь ракеты */ const n = s.nose, R = Math.max(s.stage ? s.stage.d / 2 : 1, 1) * 1.25 + .6; for (let i = 0; i < 12; i++) { const a = sub(pos, s.pos), h = dot(a, n); if (h > s.top - s.comY + 1 || len(mad(a, n, -h)) > R) break; pos = mix3(pos, foc, .12); } } const m = v.body.R + .7; if (len(pos) < m) pos = mul(norm(pos), m); if (f.body === v.body) pos = f.padSight(foc, pos, c); let fw = norm(sub(foc, pos)); const r0 = c.up > .01 ? cross(dir, u) : cross(fw, u), r = norm(mad(r0, fw, -dot(r0, fw))); fw = norm(mad(fw, cross(r, fw), tall ? -.04 : .02)); return { pos, r, u: cross(r, fw), f: fw, fov: 50 * DEG };
   },
   /** Пыль из-под колёс. */
-  dust(f, dt) { const v = f.rover; if (!v || v.put < 1 || Math.abs(v.v) < 1.2 || f.paused) return; const R = this.rand, q = v.q, u = v.up, g = this.soil(v, 1.5); let n = Math.abs(v.v) * dt * 5 * (this.R.q ? 1 : .5) + R() | 0; while (n-- > 0) { const s = R() < .5 ? -1 : 1, p = add(v.pos, qrot(q, [s * ROVER.x, .08, -Math.sign(v.v) * (.9 + R() * .3)])); this.emit(p, add(add(mul(v.fwd, -v.v * (.05 + R() * .2)), mul(u, .4 + R() * Math.abs(v.v) * .16)), [(R() - .5) * .8, (R() - .5) * .8, (R() - .5) * .8]), .7 + R() * .9, .15, .8 + R() * .6, g, .22, false); } }
+  dust(f, dt) { const v = f.rover; if (!v || v.put < 1 || Math.abs(v.v) < 1.2 || f.paused || v.hard) return; const R = this.rand, q = v.q, u = v.up, g = this.soil(v, 1.5); let n = Math.abs(v.v) * dt * 5 * (this.R.q ? 1 : .5) + R() | 0; while (n-- > 0) { const s = R() < .5 ? -1 : 1, p = add(v.pos, qrot(q, [s * ROVER.x, .08, -Math.sign(v.v) * (.9 + R() * .3)])); this.emit(p, add(add(mul(v.fwd, -v.v * (.05 + R() * .2)), mul(u, .4 + R() * Math.abs(v.v) * .16)), [(R() - .5) * .8, (R() - .5) * .8, (R() - .5) * .8]), .7 + R() * .9, .15, .8 + R() * .6, g, .22, false); } }
 });
 
 /* ============================================================================
@@ -6452,13 +6517,13 @@ Object.assign(Scene.prototype, {
     const e = this.ride, c = this.rc, u = e.up, tall = innerWidth < innerHeight; c.h = tangent(c.h || e.fwd, u); const h = c.h; let F = add(mul(h, Math.cos(c.pitch)), mul(u, -Math.sin(c.pitch)));
     if (c.eye) { if (!e.mv) e.turn(h, dt * 2); const r = norm(cross(F, u)); return { pos: add(e.at, add(mul(u, ASTRO.eye), mul(tangent(h, u), .12))), r, u: cross(r, F), f: F, fov: (tall ? 80 : 64) * DEG }; }
     const foc = mad(e.at, u, .35); let pos = mad(foc, F, -c.d); const H = f.evaHulls(e.at), bad = p => H.some(k => k.near(p).d < .35); for (let i = 0; i < 14 && bad(pos); i++) pos = mix3(pos, foc, .14);
-    if (e.ground) { const l = f.ship.over(pos, e.body) - .3; if (l < 0) pos = mad(pos, norm(pos), -l); } let w = norm(sub(foc, pos)); const r = norm(cross(w, u)); w = norm(mad(w, cross(r, w), tall ? -.03 : .02)); return { pos, r, u: cross(r, w), f: w, fov: 52 * DEG };
+    if (e.ground) { pos = f.padSight(foc, pos, c); const l = f.groundAt(pos, 0) - .3; if (l < 0) pos = mad(pos, norm(pos), -l); } let w = norm(sub(foc, pos)); const r0 = c.up > .01 ? cross(h, u) : cross(w, u), r = norm(mad(r0, w, -dot(r0, w))); w = norm(mad(w, cross(r, w), tall ? -.03 : .02)); return { pos, r, u: cross(r, w), f: w, fov: 52 * DEG };
   },
   /** Струи ранца и пыль от приземления. */
   jets(e, dt) {
     const R = this.rand, V = e.ground ? e.vel : add(this.f.ship.vel, e.vel), q = e.q, J = ASTRO.jet; if (e.jet > .08) { let n = e.jet * dt * 150 * (this.R.q ? 1 : .6) + R() | 0; const d = mul(e.push, -1); while (n-- > 0) { const s = R() < .5 ? -1 : 1, p = add(e.pos, qrot(q, [s * J[0], dot(d, e.up) > .4 ? J[1] : dot(d, e.up) < -.4 ? .55 : .1, J[2] + .05])), o = [R() - .5, R() - .5, R() - .5]; this.emit(p, add(V, add(mul(d, 5 + R() * 3), mul(o, 1.6))), .22 + R() * .25, .05, .3 + R() * .25, [.95, .97, 1], .2 * e.jet, false); } }
-    if (e.steps.length) { const u = e.up, g = this.soil(e, 1.4), dry = e.body.type !== SURF; for (const p of e.steps.splice(0)) if (dry && e.spd > .6) { const c = add(this.f.ship.pos, p), k = clamp(e.spd / 4, .3, 1); for (let i = 0; i < 6; i++) { const a = R() * TAU, x = tangent([1, 0, 0], u), d = add(mul(x, Math.cos(a)), mul(cross(x, u), Math.sin(a))); this.emit(mad(mad(c, d, .1), u, .03), add(add(mul(d, .25 + R() * .4), mul(e.fwd, .5 * k * R())), mul(u, (.25 + R() * .5) * k)), .5 + R() * .5, .05, .22 + R() * .2, g, .16 * k, false); } } }
-    if (e.thump) { const u = e.up, g = this.soil(e, 1.5), x = tangent([1, 0, 0], u), z = cross(x, u); for (let i = 0; i < 16 * e.thump; i++) { const a = R() * TAU, d = add(mul(x, Math.cos(a)), mul(z, Math.sin(a))); this.emit(mad(mad(e.pos, u, -.88), d, .2), add(mul(d, .8 + R()), mul(u, .3 + R() * .5)), .8 + R() * .8, .12, .5 + R() * .4, g, .25 * e.thump, false); } e.thump = 0; }
+    if (e.steps.length) { const u = e.up, g = this.soil(e, 1.4), dry = e.body.type !== SURF; for (const p of e.steps.splice(0)) if (dry && !e.hard && e.spd > .6) { const c = add(this.f.ship.pos, p), k = clamp(e.spd / 4, .3, 1); for (let i = 0; i < 6; i++) { const a = R() * TAU, x = tangent([1, 0, 0], u), d = add(mul(x, Math.cos(a)), mul(cross(x, u), Math.sin(a))); this.emit(mad(mad(c, d, .1), u, .03), add(add(mul(d, .25 + R() * .4), mul(e.fwd, .5 * k * R())), mul(u, (.25 + R() * .5) * k)), .5 + R() * .5, .05, .22 + R() * .2, g, .16 * k, false); } } }
+    if (e.thump) { const u = e.up, g = this.soil(e, 1.5), x = tangent([1, 0, 0], u), z = cross(x, u); for (let i = 0; i < (e.hard ? 0 : 16 * e.thump); i++) { const a = R() * TAU, d = add(mul(x, Math.cos(a)), mul(z, Math.sin(a))); this.emit(mad(mad(e.pos, u, -.88), d, .2), add(mul(d, .8 + R()), mul(u, .3 + R() * .5)), .8 + R() * .8, .12, .5 + R() * .4, g, .25 * e.thump, false); } e.thump = 0; }
   }
 });
 {
