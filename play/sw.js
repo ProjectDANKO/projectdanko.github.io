@@ -1,5 +1,5 @@
 // Офлайн-кэш: сначала сеть (чтобы обновления доходили), без сети — из кэша.
-const CACHE = 'mini-spaceflight-3d-46d03ecfd8';
+const CACHE = 'mini-spaceflight-3d-5347784e04';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 // Музыка большая и меняется редко: свой кэш, который переживает обновления игры. Без неё игра тоже ставится.
 const MUSIC = 'mini-spaceflight-3d-music-b2476bc2', TRACKS = ["./music/dark.js","./music/home.js","./music/horizon.js","./music/launch.js","./music/light.js","./music/red.js","./music/signal.js","./music/station.js","./music/theme.js","./music/weightless.js"];
