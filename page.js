@@ -2,7 +2,7 @@
 // Файл для Windows больше, чем GitHub разрешает хранить одним куском, поэтому он лежит частями и собирается в браузере.
 // Если вписать сюда адрес целого файла, кнопка станет обычной ссылкой.
 const WINDOWS_URL = '';
-const EXE = { name: 'ProjectDANKO-Windows.exe', parts: 6, size: 124706493 };
+const EXE = { name: 'ProjectDANKO-Windows.exe', parts: 6, size: 133853545 };
 // Анкета для отзывов (Google Форма) и её поле «устройство», которое страница заполняет сама.
 const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd70vr7cHJUnyQc2d9vln-42wtXWmgw5L7Wos021tJg1cc8rQ/viewform', DEVICE_FIELD = 'entry.1443044205';
 
@@ -25,14 +25,14 @@ const T = {
     getH: 'Скачать игру',
     inapp: 'Страница открыта внутри другого приложения, и скачивание здесь может не работать. Откройте меню приложения и выберите «Открыть в браузере» или скопируйте адрес.',
     copy: 'Скопировать адрес', copied: 'Скопировано',
-    aSize: 'Файл APK, 14 МБ, Android 7 или новее', a1: 'Скачайте файл и откройте его.', a2: 'Телефон попросит разрешить установку из браузера. Потом разрешение можно выключить.', a3: 'Android может предупредить, что не знает разработчика: игры нет в Google Play.', aBtn: 'Скачать для Android',
-    wSize: 'Файл EXE, 125 МБ, 64-битный, без установки', p1: 'Скачайте файл и запустите его. Игра откроется не сразу.', p2: 'Windows может показать синее окно: у файла нет платной подписи.', p3: 'Чтобы играть, нажмите «Подробнее», затем «Выполнить в любом случае».', wBtn: 'Скачать для Windows', load: 'Скачивается', fail: 'Не получилось, нажмите ещё раз',
+    aSize: 'Файл APK, 24 МБ, Android 7 или новее', a1: 'Скачайте файл и откройте его.', a2: 'Телефон попросит разрешить установку из браузера. Потом разрешение можно выключить.', a3: 'Android может предупредить, что не знает разработчика: игры нет в Google Play.', aBtn: 'Скачать для Android',
+    wSize: 'Файл EXE, 134 МБ, 64-битный, без установки', p1: 'Скачайте файл и запустите его. Игра откроется не сразу.', p2: 'Windows может показать синее окно: у файла нет платной подписи.', p3: 'Чтобы играть, нажмите «Подробнее», затем «Выполнить в любом случае».', wBtn: 'Скачать для Windows', load: 'Скачивается', fail: 'Не получилось, нажмите ещё раз',
     iSize: 'Без файла, через Safari', i1: 'Откройте игру в Safari.', i2: 'Нажмите «Поделиться», затем «На экран „Домой“».', i3: 'У игры появится значок, и она откроется на весь экран.', iBtn: 'Открыть игру',
     addI: 'Поставить на iPhone',
     note: 'После первого запуска игра работает без интернета. Прогресс хранится отдельно в браузере и в каждом приложении.',
     fH: 'Что-то не работает?', f1: 'Напишите, что случилось и на каком устройстве. Идеи тоже пригодятся.', f2: 'Без аккаунта. Ответы видит только автор игры.', fBtn: 'Сообщить об ошибке или идее',
     stat: 'Сайт считает посещения без cookie и имён (GoatCounter)',
-    by: 'Автор игры: Daniil Shutsko', ver: 'Версия 1.51.0'
+    by: 'Автор игры: Daniil Shutsko', ver: 'Версия 1.52.0'
   },
   pl: {
     title: 'Zbuduj rakietę i poleć w kosmos',
@@ -59,12 +59,12 @@ const T = {
     inapp: 'Ta strona jest otwarta wewnątrz innej aplikacji i pobieranie może tu nie działać. Otwórz menu aplikacji i wybierz otwarcie w przeglądarce albo skopiuj adres.',
     copy: 'Skopiuj adres',
     copied: 'Skopiowano',
-    aSize: 'Plik APK, 14 MB, Android 7 lub nowszy',
+    aSize: 'Plik APK, 24 MB, Android 7 lub nowszy',
     a1: 'Pobierz plik i otwórz go.',
     a2: 'Telefon poprosi o zgodę na instalację z przeglądarki. Zgodę możesz potem wyłączyć.',
     a3: 'Android może ostrzec, że nie zna twórcy, bo gry nie ma w Google Play.',
     aBtn: 'Pobierz na Androida',
-    wSize: 'Plik EXE, 125 MB, 64-bitowy, bez instalacji',
+    wSize: 'Plik EXE, 134 MB, 64-bitowy, bez instalacji',
     p1: 'Pobierz plik i uruchom go. Gra otworzy się po chwili.',
     p2: 'Windows może pokazać niebieskie okno, bo plik nie ma płatnego podpisu.',
     p3: 'Aby zagrać, wybierz „Więcej informacji”, a potem „Uruchom mimo to”.',
@@ -84,7 +84,7 @@ const T = {
     fBtn: 'Zgłoś błąd lub pomysł',
     stat: 'Strona liczy odwiedziny bez ciasteczek i nazwisk (GoatCounter)',
     by: 'Autor gry: Daniil Shutsko',
-    ver: 'Wersja 1.51.0'
+    ver: 'Wersja 1.52.0'
   },
   en: { copied: 'Copied', load: 'Downloading', fail: 'That did not work, press again', addI: 'Add to iPhone' } // остальное — из самой страницы
 };

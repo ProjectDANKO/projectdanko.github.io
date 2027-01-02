@@ -1,8 +1,8 @@
 // Офлайн-кэш: сначала сеть (чтобы обновления доходили), без сети — из кэша.
-const CACHE = 'mini-spaceflight-3d-88861aa6fd';
+const CACHE = 'mini-spaceflight-3d-8cd411072e';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 // Музыка большая и меняется редко: свой кэш, который переживает обновления игры. Без неё игра тоже ставится.
-const MUSIC = 'mini-spaceflight-3d-music-b2476bc2', TRACKS = ["./music/dark.js","./music/home.js","./music/horizon.js","./music/launch.js","./music/light.js","./music/red.js","./music/signal.js","./music/station.js","./music/theme.js","./music/weightless.js"];
+const MUSIC = 'mini-spaceflight-3d-music-f6c3ff01', TRACKS = ["./music/bluedot.js","./music/dark.js","./music/empty.js","./music/home.js","./music/horizon.js","./music/last.js","./music/launch.js","./music/letters.js","./music/light.js","./music/red.js","./music/signal.js","./music/stars.js","./music/station.js","./music/theme.js","./music/weightless.js"];
 const getMusic = () => caches.open(MUSIC).then(c => Promise.all(TRACKS.map(u => c.match(u).then(r => r || c.add(u)).catch(() => 0))));
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('mini-spaceflight-3d-') && x !== CACHE && x !== MUSIC).map(x => caches.delete(x)))).then(() => self.clients.claim())));

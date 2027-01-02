@@ -285,7 +285,7 @@ u.sz{display:table;margin:2px auto 1px;padding:1px 7px;border-radius:99px;backgr
     <button id="hAbout"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-4 3.400-6 7-6s6.400 2 7 6"/></svg><div><b>О разработчике</b></div></button>
     <a id="hBug" class="hb" href="https://projectdanko.github.io/#feedback" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-7l-4.500 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5ZM12 8v3.500M12 14v.1"/></svg><div><b>Сообщить об ошибке или идее</b></div></a>
   </div>
-  <p id="hVer"><span>Версия</span> 1.51.0</p>
+  <p id="hVer"><span>Версия</span> 1.52.0</p>
 </main>
 <main id="modes">
   <header class="top"><button id="mdBack" class="ico" aria-label="Главное меню">‹</button><h2>Во что играем?</h2></header>
@@ -9332,7 +9332,7 @@ class Sound {
 }
 
 /* ============================================================================
- * 15.2. МУЗЫКА: сборник из десяти своих треков вперемешку (если их файлов нет,
+ * 15.2. МУЗЫКА: сборник из пятнадцати своих треков вперемешку (если их файлов нет,
  * играет тема, посчитанная на устройстве) или трек игрока. Трек игрока хранится только в его браузере (IndexedDB).
  * ========================================================================== */
 const midi = n => 440 * 2 ** ((n - 69) / 12);
@@ -9360,7 +9360,8 @@ async function renderTheme() {
   return { ch, sr, n };
 }
 /** Сборник: файлы лежат рядом в music/, по одному скрипту на трек (так они открываются и без сервера). */
-const TRACKS = [['theme', 'Orbit', 'ms'], ['dark', 'Dark Side', 'l'], ['horizon', 'Event Horizon', 'ls'], ['signal', 'Lost Signal', 'smg'], ['home', 'Far From Home', 'ms'], ['red', 'Red Shift', 'l'], ['weightless', 'Weightless', 'smg'], ['launch', 'Night Launch', 'l'], ['station', 'Dead Station', 'gm'], ['light', 'Last Light', 'smg']].map(t => ({ id: t[0], name: t[1], mood: t[2], at: -Math.random() })), FADE = 7;
+const TRACKS = [['theme', 'Orbit', 'ms'], ['dark', 'Dark Side', 'l'], ['horizon', 'Event Horizon', 'ls'], ['signal', 'Lost Signal', 'smg'], ['home', 'Far From Home', 'ms'], ['red', 'Red Shift', 'l'], ['weightless', 'Weightless', 'smg'], ['launch', 'Night Launch', 'l'], ['station', 'Dead Station', 'gm'], ['light', 'Last Light', 'smg'],
+  ['stars', 'Small Against the Stars', 's'], ['letters', 'Letters Home', 'mg'], ['last', 'Last Transmission', 'sg'], ['empty', 'Empty Orbit', 'ms'], ['bluedot', 'Goodbye, Blue Dot', 's']].map(t => ({ id: t[0], name: t[1], mood: t[2], at: -Math.random() })), FADE = 7;
 /** Моменты игры: m меню и сборка, l подъём, s космос, g чужая поверхность. */
 const MOODS = { m: _t`меню`, l: _t`старт`, s: _t`космос`, g: _t`поверхность` };
 const TRACK_IN = {}; window.MUSIC_FILE = (id, b64) => { TRACK_IN[id] = b64; };
